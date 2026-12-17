@@ -78,6 +78,8 @@
     animationFrame: 0,
     selectedId: null,
     lastType: null,
+    spawnBag: [],
+    spawnPoolKey: "",
     paused: false,
     pausedAt: 0,
     hiddenAt: 0,
@@ -174,7 +176,8 @@
         name: "暖身",
         types: DOGS.slice(0, 2),
         interval: Math.max(1800, 2600 - elapsed * 35),
-        maximum: 4
+        maximum: 4,
+        speedMultiplier: 0.95 + elapsed / 18 * 0.2
       };
     }
     if (elapsed < 38) {
@@ -182,14 +185,16 @@
         name: "加速",
         types: DOGS.slice(0, 3),
         interval: Math.max(1250, 1900 - (elapsed - 18) * 24),
-        maximum: 6
+        maximum: 6,
+        speedMultiplier: 1.25 + (elapsed - 18) / 20 * 0.3
       };
     }
     return {
       name: "全員失控",
       types: DOGS,
       interval: Math.max(780, 1350 - (elapsed - 38) * 10),
-      maximum: 8
+      maximum: 8,
+      speedMultiplier: Math.min(2.8, 1.7 + (elapsed - 38) * 0.022)
     };
   }
 
@@ -202,6 +207,8 @@
     game.sequence = 0;
     game.selectedId = null;
     game.lastType = null;
+    game.spawnBag = [];
+    game.spawnPoolKey = "";
     game.paused = false;
     game.hasSorted = false;
     const now = performance.now();
@@ -250,7 +257,7 @@
     const arenaRect = arena.getBoundingClientRect();
     for (const dog of game.dogs.values()) {
       if (!dog.active || dog.dragging) continue;
-      dog.x += dog.speed * dog.direction * delta;
+      dog.x += dog.baseSpeed * stage.speedMultiplier * dog.direction * delta;
       if (dog.x < -dog.size * 0.12) {
         dog.x = -dog.size * 0.12;
         dog.direction = 1;
@@ -274,12 +281,25 @@
   }
 
   function chooseType(available) {
-    let pool = available || currentStage((performance.now() - game.startAt) / 1000).types;
-    if (pool.length > 1 && game.lastType) {
-      const filtered = pool.filter((dog) => dog.id !== game.lastType);
-      if (Math.random() < 0.62) pool = filtered;
+    const pool = available || currentStage((performance.now() - game.startAt) / 1000).types;
+    const poolKey = pool.map((dog) => dog.id).join("|");
+    if (game.spawnPoolKey !== poolKey) {
+      game.spawnPoolKey = poolKey;
+      game.spawnBag = [];
     }
-    const type = pool[Math.floor(Math.random() * pool.length)];
+    if (game.spawnBag.length === 0) {
+      const nextBag = [...pool];
+      for (let index = nextBag.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [nextBag[index], nextBag[swapIndex]] = [nextBag[swapIndex], nextBag[index]];
+      }
+      if (nextBag.length > 1 && nextBag.at(-1).id === game.lastType) {
+        const swapIndex = nextBag.findIndex((dog) => dog.id !== game.lastType);
+        [nextBag[swapIndex], nextBag[nextBag.length - 1]] = [nextBag[nextBag.length - 1], nextBag[swapIndex]];
+      }
+      game.spawnBag = nextBag;
+    }
+    const type = game.spawnBag.pop();
     game.lastType = type.id;
     return type;
   }
@@ -330,7 +350,7 @@
       dragY: baseY,
       size,
       direction,
-      speed: 20 + Math.random() * 18,
+      baseSpeed: 26 + Math.random() * 14,
       phase: Math.random() * Math.PI * 2,
       bornAt: performance.now()
     };
