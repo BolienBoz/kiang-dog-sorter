@@ -7,7 +7,7 @@
   <meta name="description" content="把四隻ㄎ一ㄤ狗狗送回正確的派對窩，考驗你的眼力與反應！">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
   <title>ㄎ一ㄤ狗狗分流大作戰</title>
 </head>
 <body>
@@ -30,6 +30,23 @@
           <p class="eyebrow">四隻狗狗・四個派對窩</p>
           <h1 id="game-title">ㄎ一ㄤ狗狗<br><span>分流大作戰</span></h1>
           <p class="lead">狗狗們玩到忘記自己住哪一窩了！<br>抓起牠們，送回配件相同的派對窩。</p>
+          <fieldset class="difficulty-picker">
+            <legend>選擇難易度</legend>
+            <div class="difficulty-options" role="radiogroup" aria-label="遊戲難易度">
+              <button class="difficulty-card selected" type="button" data-difficulty="beginner" aria-pressed="true">
+                <span aria-hidden="true">🐾</span>
+                <strong>初新者</strong>
+              </button>
+              <button class="difficulty-card" type="button" data-difficulty="expert" aria-pressed="false">
+                <span aria-hidden="true">⚡</span>
+                <strong>專家</strong>
+              </button>
+              <button class="difficulty-card" type="button" data-difficulty="master" aria-pressed="false">
+                <span aria-hidden="true">🔥</span>
+                <strong>超級高手</strong>
+              </button>
+            </div>
+          </fieldset>
           <div class="title-actions">
             <button id="start-button" class="primary-button" type="button">開始分流</button>
             <button id="title-guide-button" class="secondary-button" type="button">先看玩法</button>
@@ -89,6 +106,7 @@
         <div class="result-panel">
           <p class="eyebrow">本次派對紀錄</p>
           <h2 id="result-title">分流結束！</h2>
+          <p id="result-difficulty" class="result-difficulty"></p>
           <p id="result-reason" class="result-reason"></p>
           <div class="score-burst"><span>合計</span><strong id="result-total">0</strong><small id="best-score">最佳 0</small></div>
           <div id="result-tallies" class="result-tallies"></div>
@@ -112,10 +130,11 @@
         <div><span>3</span><p><strong>放進正確的窩</strong><br>放錯就結束；放在空地可以重新抓取。</p></div>
       </div>
       <div class="keyboard-guide"><kbd>Tab</kbd> 選狗狗，再按 <kbd>1</kbd>～<kbd>4</kbd> 分流。</div>
+      <p class="difficulty-guide"><strong>難度：</strong>初新者從暖身開始；專家前 5 隻為 1.25 倍；超級高手會以 2.5 倍一次出現 5 隻。</p>
       <button class="primary-button dialog-ok" value="close">知道了</button>
     </form>
   </dialog>
 
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>

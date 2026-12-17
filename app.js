@@ -42,6 +42,23 @@
 
   const DOG_BY_ID = Object.fromEntries(DOGS.map((dog) => [dog.id, dog]));
   const TYPE_BY_KEY = Object.fromEntries(DOGS.map((dog) => [dog.key, dog.id]));
+  const DIFFICULTIES = {
+    beginner: {
+      id: "beginner",
+      label: "初新者",
+      initialBurst: 1
+    },
+    expert: {
+      id: "expert",
+      label: "專家",
+      initialBurst: 1
+    },
+    master: {
+      id: "master",
+      label: "超級高手",
+      initialBurst: 5
+    }
+  };
 
   const titleScreen = document.querySelector("#title-screen");
   const gameScreen = document.querySelector("#game-screen");
@@ -61,10 +78,12 @@
   const timeValue = document.querySelector("#time-value");
   const stageValue = document.querySelector("#stage-value");
   const resultReason = document.querySelector("#result-reason");
+  const resultDifficulty = document.querySelector("#result-difficulty");
   const resultTotal = document.querySelector("#result-total");
   const resultTallies = document.querySelector("#result-tallies");
   const bestScore = document.querySelector("#best-score");
   const targets = [...document.querySelectorAll("[data-target]")];
+  const difficultyButtons = [...document.querySelectorAll("[data-difficulty]")];
 
   const game = {
     mode: "title",
@@ -80,6 +99,7 @@
     lastType: null,
     spawnBag: [],
     spawnPoolKey: "",
+    difficultyId: "beginner",
     paused: false,
     pausedAt: 0,
     hiddenAt: 0,
@@ -87,6 +107,8 @@
   };
 
   let soundEnabled = readSetting("kiang-dog-sound", true);
+  const savedDifficulty = readSetting("kiang-dog-difficulty", "beginner");
+  game.difficultyId = DIFFICULTIES[savedDifficulty] ? savedDifficulty : "beginner";
   let audioContext = null;
 
   function emptyCounts() {
@@ -171,6 +193,26 @@
   }
 
   function currentStage(elapsed) {
+    if (game.difficultyId === "expert") {
+      const speedMultiplier = Math.min(3.5, 1.25 + Math.max(0, game.sequence - 5) * 0.08);
+      return {
+        name: "專家 " + speedMultiplier.toFixed(2) + "×",
+        types: DOGS,
+        interval: Math.max(720, 1450 - elapsed * 10),
+        maximum: 8,
+        speedMultiplier
+      };
+    }
+    if (game.difficultyId === "master") {
+      const speedMultiplier = Math.min(5, 2.5 + Math.max(0, game.sequence - 5) * 0.12);
+      return {
+        name: "超級 " + speedMultiplier.toFixed(2) + "×",
+        types: DOGS,
+        interval: Math.max(520, 900 - elapsed * 7),
+        maximum: 10,
+        speedMultiplier
+      };
+    }
     if (elapsed < 18) {
       return {
         name: "暖身",
@@ -213,11 +255,13 @@
     game.hasSorted = false;
     const now = performance.now();
     game.startAt = now;
-    game.nextSpawnAt = now + 950;
     game.lastFrameAt = now;
+    const startingStage = currentStage(0);
+    const firstRefillDelay = game.difficultyId === "master" ? 2000 : startingStage.interval;
+    game.nextSpawnAt = now + firstRefillDelay;
     scoreValue.textContent = "0";
     timeValue.textContent = "00:00";
-    stageValue.textContent = "暖身";
+    stageValue.textContent = startingStage.name;
     selectHint.textContent = "拖曳狗狗到正確的窩";
     selectHint.classList.remove("faded");
     targets.forEach((target) => {
@@ -229,7 +273,10 @@
     getAudioContext();
     soundStart();
     requestAnimationFrame(() => {
-      spawnDog();
+      const initialBurst = DIFFICULTIES[game.difficultyId].initialBurst;
+      for (let index = 0; index < initialBurst; index += 1) {
+        spawnDog(startingStage.types);
+      }
       game.animationFrame = requestAnimationFrame(update);
     });
   }
@@ -522,6 +569,7 @@
   function showResult() {
     clearDogs();
     game.mode = "result";
+    resultDifficulty.textContent = "難度：" + DIFFICULTIES[game.difficultyId].label;
     resultTotal.textContent = String(game.total);
     const previousBest = Number(readSetting("kiang-dog-best", 0)) || 0;
     const nextBest = Math.max(previousBest, game.total);
@@ -573,6 +621,17 @@
     }
   }
 
+  function selectDifficulty(difficultyId) {
+    if (!DIFFICULTIES[difficultyId] || game.mode !== "title") return;
+    game.difficultyId = difficultyId;
+    saveSetting("kiang-dog-difficulty", difficultyId);
+    difficultyButtons.forEach((button) => {
+      const selected = button.dataset.difficulty === difficultyId;
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+  }
+
   function resumeAfterGuide() {
     if (game.mode === "playing" && game.paused) {
       const now = performance.now();
@@ -598,6 +657,10 @@
     saveSetting("kiang-dog-sound", soundEnabled);
     updateSoundButton();
     if (soundEnabled) playTone(660, 0.12, "sine", 0.04, 0);
+  });
+
+  difficultyButtons.forEach((button) => {
+    button.addEventListener("click", () => selectDifficulty(button.dataset.difficulty));
   });
 
   targets.forEach((target) => {
@@ -657,5 +720,6 @@
   }
 
   updateSoundButton();
+  selectDifficulty(game.difficultyId);
   setScreen("title");
 })();
