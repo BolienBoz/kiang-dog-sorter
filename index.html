@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#22213f">
+  <meta name="description" content="把四隻ㄎ一ㄤ狗狗送回正確的派對窩，考驗你的眼力與反應！">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=1">
+  <title>ㄎ一ㄤ狗狗分流大作戰</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button id="home-button" class="icon-button" type="button" aria-label="回到標題" hidden>⌂</button>
+      <div class="brand-mini" aria-label="ㄎ一ㄤ狗狗分流大作戰">
+        <span class="brand-paw" aria-hidden="true">●</span>
+        <span>ㄎ一ㄤ狗狗</span>
+      </div>
+      <div class="top-actions">
+        <button id="guide-button" class="text-button" type="button">玩法</button>
+        <button id="sound-button" class="icon-button" type="button" aria-pressed="true" aria-label="關閉音效">♪</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="title-screen" class="screen title-screen" aria-labelledby="game-title">
+        <div class="title-copy">
+          <p class="eyebrow">四隻狗狗・四個派對窩</p>
+          <h1 id="game-title">ㄎ一ㄤ狗狗<br><span>分流大作戰</span></h1>
+          <p class="lead">狗狗們玩到忘記自己住哪一窩了！<br>抓起牠們，送回配件相同的派對窩。</p>
+          <div class="title-actions">
+            <button id="start-button" class="primary-button" type="button">開始分流</button>
+            <button id="title-guide-button" class="secondary-button" type="button">先看玩法</button>
+          </div>
+          <p class="tiny-note">支援滑鼠、觸控與鍵盤 1–4</p>
+        </div>
+
+        <div class="dog-collage" aria-hidden="true">
+          <div class="confetti confetti-a"></div>
+          <div class="confetti confetti-b"></div>
+          <div class="dog-card dog-card-gift"><img src="assets/dogs/gift-dog.png" alt=""></div>
+          <div class="dog-card dog-card-balloon"><img src="assets/dogs/balloon-dog.png" alt=""></div>
+          <div class="dog-card dog-card-party"><img src="assets/dogs/party-dog.png" alt=""></div>
+          <div class="dog-card dog-card-horn"><img src="assets/dogs/horn-dog.png" alt=""></div>
+          <div class="collage-label"><span>抓準</span><strong>再放！</strong></div>
+        </div>
+      </section>
+
+      <section id="game-screen" class="screen game-screen" aria-label="遊戲區" hidden>
+        <div class="hud" aria-live="polite">
+          <div class="hud-card"><span>已分流</span><strong id="score-value">0</strong></div>
+          <div class="hud-card hud-time"><span>派對時間</span><strong id="time-value">00:00</strong></div>
+          <div class="hud-card"><span>熱鬧度</span><strong id="stage-value">暖身</strong></div>
+        </div>
+
+        <div id="arena" class="arena">
+          <div class="arena-grid" aria-hidden="true"></div>
+          <div class="runway" aria-hidden="true"><span>狗狗通道</span></div>
+
+          <button class="target target-gift" type="button" data-target="gift" aria-label="1 禮物窩">
+            <span class="target-key">1</span><span class="target-icon">🎁</span>
+            <span class="target-copy"><strong>禮物窩</strong><small>抱禮物的狗狗</small></span>
+            <span class="target-count" data-count="gift">0</span>
+          </button>
+          <button class="target target-balloon" type="button" data-target="balloon" aria-label="2 氣球窩">
+            <span class="target-key">2</span><span class="target-icon">🎈</span>
+            <span class="target-copy"><strong>氣球窩</strong><small>牽氣球的狗狗</small></span>
+            <span class="target-count" data-count="balloon">0</span>
+          </button>
+          <button class="target target-party" type="button" data-target="party" aria-label="3 歡呼窩">
+            <span class="target-key">3</span><span class="target-icon">🙌</span>
+            <span class="target-copy"><strong>歡呼窩</strong><small>舉高雙手的狗狗</small></span>
+            <span class="target-count" data-count="party">0</span>
+          </button>
+          <button class="target target-horn" type="button" data-target="horn" aria-label="4 吹笛窩">
+            <span class="target-key">4</span><span class="target-icon">🎺</span>
+            <span class="target-copy"><strong>吹笛窩</strong><small>吹派對笛的狗狗</small></span>
+            <span class="target-count" data-count="horn">0</span>
+          </button>
+
+          <div id="dog-layer" class="dog-layer" aria-label="待分流的狗狗"></div>
+          <div id="select-hint" class="select-hint">拖曳狗狗到正確的窩</div>
+        </div>
+      </section>
+
+      <section id="result-screen" class="screen result-screen" aria-labelledby="result-title" hidden>
+        <div class="result-panel">
+          <p class="eyebrow">本次派對紀錄</p>
+          <h2 id="result-title">分流結束！</h2>
+          <p id="result-reason" class="result-reason"></p>
+          <div class="score-burst"><span>合計</span><strong id="result-total">0</strong><small id="best-score">最佳 0</small></div>
+          <div id="result-tallies" class="result-tallies"></div>
+          <div class="result-actions">
+            <button id="again-button" class="primary-button" type="button">再玩一次</button>
+            <button id="result-home-button" class="secondary-button" type="button">回到標題</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="guide-dialog" class="guide-dialog">
+    <form method="dialog" class="guide-card">
+      <button class="dialog-close" value="close" aria-label="關閉玩法">×</button>
+      <p class="eyebrow">派對管理員手冊</p>
+      <h2>把狗狗送回正確的窩</h2>
+      <div class="guide-steps">
+        <div><span>1</span><p><strong>抓住狗狗</strong><br>用滑鼠或手指拖曳場上的狗狗。</p></div>
+        <div><span>2</span><p><strong>看清配件</strong><br>禮物、氣球、舉手和派對笛各有一窩。</p></div>
+        <div><span>3</span><p><strong>放進正確的窩</strong><br>放錯就結束；放在空地可以重新抓取。</p></div>
+      </div>
+      <div class="keyboard-guide"><kbd>Tab</kbd> 選狗狗，再按 <kbd>1</kbd>～<kbd>4</kbd> 分流。</div>
+      <button class="primary-button dialog-ok" value="close">知道了</button>
+    </form>
+  </dialog>
+
+  <script src="app.js?v=1" defer></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "ㄎ一ㄤ狗狗分流大作戰",
+  "short_name": "狗狗分流",
+  "description": "把四隻ㄎ一ㄤ狗狗送回正確的派對窩。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#22213f",
+  "theme_color": "#22213f",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
