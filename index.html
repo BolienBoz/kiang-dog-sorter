@@ -7,7 +7,7 @@
   <meta name="description" content="把四隻ㄎ一ㄤ狗狗送回正確的派對窩，考驗你的眼力與反應！">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles-v5.css">
   <title>ㄎ一ㄤ狗狗分流大作戰</title>
 </head>
 <body>
@@ -19,6 +19,7 @@
         <span>ㄎ一ㄤ狗狗</span>
       </div>
       <div class="top-actions">
+        <button id="leaderboard-button" class="text-button" type="button">排行榜</button>
         <button id="guide-button" class="text-button" type="button">玩法</button>
         <button id="sound-button" class="icon-button" type="button" aria-pressed="true" aria-label="關閉音效">♪</button>
       </div>
@@ -47,6 +48,11 @@
               </button>
             </div>
           </fieldset>
+          <label class="player-name-field" for="player-name">
+            <span>玩家暱稱</span>
+            <input id="player-name" name="player-name" type="text" maxlength="12" autocomplete="nickname" placeholder="輸入 1～12 個字" required>
+          </label>
+          <p id="player-name-error" class="field-error" role="alert" hidden>請先輸入玩家暱稱</p>
           <div class="title-actions">
             <button id="start-button" class="primary-button" type="button">開始分流</button>
             <button id="title-guide-button" class="secondary-button" type="button">先看玩法</button>
@@ -110,8 +116,10 @@
           <p id="result-reason" class="result-reason"></p>
           <div class="score-burst"><span>合計</span><strong id="result-total">0</strong><small id="best-score">最佳 0</small></div>
           <div id="result-tallies" class="result-tallies"></div>
+          <p id="online-score-status" class="online-score-status" aria-live="polite"></p>
           <div class="result-actions">
             <button id="again-button" class="primary-button" type="button">再玩一次</button>
+            <button id="result-leaderboard-button" class="secondary-button" type="button">查看排行榜</button>
             <button id="result-home-button" class="secondary-button" type="button">回到標題</button>
           </div>
         </div>
@@ -135,6 +143,28 @@
     </form>
   </dialog>
 
-  <script src="app.js?v=3" defer></script>
+  <dialog id="leaderboard-dialog" class="leaderboard-dialog">
+    <div class="leaderboard-card">
+      <button id="leaderboard-close" class="dialog-close" type="button" aria-label="關閉排行榜">×</button>
+      <p class="eyebrow">全體玩家共同紀錄</p>
+      <h2>狗狗排行榜</h2>
+      <div class="board-difficulty-tabs" role="tablist" aria-label="排行榜難度">
+        <button class="board-tab selected" type="button" data-board-difficulty="beginner" aria-pressed="true">初新者</button>
+        <button class="board-tab" type="button" data-board-difficulty="expert" aria-pressed="false">專家</button>
+        <button class="board-tab" type="button" data-board-difficulty="master" aria-pressed="false">超級高手</button>
+      </div>
+      <div class="board-period-tabs" role="tablist" aria-label="排行榜期間">
+        <button class="period-tab selected" type="button" data-board-period="daily" aria-pressed="true">今日前 10 名</button>
+        <button class="period-tab" type="button" data-board-period="all_time" aria-pressed="false">歷史前 10 名</button>
+      </div>
+      <p id="leaderboard-date" class="leaderboard-date"></p>
+      <p id="leaderboard-status" class="leaderboard-status" aria-live="polite">正在讀取排行榜…</p>
+      <ol id="leaderboard-list" class="leaderboard-list" aria-label="排行榜名次"></ol>
+      <button id="leaderboard-refresh" class="secondary-button leaderboard-refresh" type="button">重新整理</button>
+    </div>
+  </dialog>
+
+  <script src="leaderboard-config.js"></script>
+  <script src="app-v5.js" defer></script>
 </body>
 </html>

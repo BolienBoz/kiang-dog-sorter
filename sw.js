@@ -1,9 +1,10 @@
-const CACHE = "kiang-dog-sorter-v3";
+const CACHE = "kiang-dog-sorter-v5";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=3",
-  "./app.js?v=3",
+  "./styles-v5.css",
+  "./leaderboard-config.js",
+  "./app-v5.js",
   "./manifest.webmanifest",
   "./assets/icon.svg",
   "./assets/dogs/gift-dog.png",
@@ -46,8 +47,23 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (requestUrl.pathname.endsWith("/leaderboard-config.js")) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+    caches.match(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((response) => {
         if (response.ok) {
