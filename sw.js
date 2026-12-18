@@ -1,9 +1,9 @@
-const CACHE = "kiang-dog-sorter-v5";
+const CACHE = "kiang-dog-sorter-v7";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles-v5.css",
-  "./leaderboard-config.js",
+  "./leaderboard-config-v7.js",
   "./app-v5.js",
   "./manifest.webmanifest",
   "./assets/icon.svg",
@@ -47,7 +47,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (requestUrl.pathname.endsWith("/leaderboard-config.js")) {
+  if (requestUrl.pathname.endsWith("/leaderboard-config-v7.js")) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
